@@ -1,0 +1,13 @@
+[package]
+name = "indx"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.102"
+dotenv = "0.15.0"
+ethers = "2.0.14"
+futures-util = "0.3.32"
+serde = "1.0.228"
+tokio = { version = "1.50.0", features = ["full"] }
+sqlx = { version = "0.8.6", features = ["runtime-tokio", "postgres", "macros"] }

@@ -39,16 +39,13 @@ pub async fn get_last_block(pool: &PgPool) -> Result<i64, sqlx::Error> {
     Ok(last_block.unwrap_or(0))
 }
 
-pub async fn update_last_block(
-    pool: &PgPool,
-    block: i64,
-) -> Result<(), sqlx::Error> {
-    sqlx::query(
-        "UPDATE indexer_state SET last_block = $1 WHERE id = 1",
-    )
-    .bind(block)
-    .execute(pool)
-    .await?;
+pub async fn update_last_block(pool: &PgPool, block: i64) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE indexer_state SET last_block = $1 WHERE id = 1")
+        .bind(block)
+        .execute(pool)
+        .await?;
 
     Ok(())
 }
+
+

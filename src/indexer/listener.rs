@@ -45,9 +45,7 @@ pub async fn start_listener(
         .event::<TransferFilter>()
         .from_block(latest_block + 1);
 
-    let mut stream = transfer_events
-        .stream_with_meta()
-        .await?;
+    let mut stream = transfer_events.stream_with_meta().await?;
 
     while let Some(event) = stream.next().await {
         match event {

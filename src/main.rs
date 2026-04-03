@@ -1,9 +1,9 @@
+mod api;
 mod config;
 mod contract;
 mod db;
 mod indexer;
 mod provider;
-mod api;
 
 use config::Config;
 use db::connection::connect_db;
@@ -31,7 +31,8 @@ async fn main() -> anyhow::Result<()> {
 
     tokio::spawn(async move {
         if let Err(error) =
-            indexer::listener::start_listener(indexer_provider, contract_address, indexer_pool).await
+            indexer::listener::start_listener(indexer_provider, contract_address, indexer_pool)
+                .await
         {
             eprintln!("listener stopped: {error:?}");
         }
@@ -41,4 +42,3 @@ async fn main() -> anyhow::Result<()> {
 
     Ok(())
 }
-

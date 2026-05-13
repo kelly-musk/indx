@@ -21,24 +21,35 @@ pub async fn start_listener(
     let latest_block = provider.get_block_number().await?.as_u64();
 
     let last_block = get_last_block(&pool).await?;
-    println!("Backfilling  from {} to: {}", last_block, latest_block);
+    println!("Backfilling from {} to {}", last_block, latest_block);
 
-    let past_events = contract
-        .event::<TransferFilter>()
-        .from_block(last_block.max(0) as u64)
-        .to_block(latest_block)
-        .query_with_meta()
-        .await?;
+    let mut current_block = last_block.max(0) as u64;
+    const CHUNK_SIZE: u64 = 2000;
 
-    for (event, meta) in past_events {
-        transfer_event_handler(
-            &pool,
-            event,
-            Some(meta.transaction_hash),
-            Some(meta.block_number.as_u64()),
-        )
-        .await?;
-        update_last_block(&pool, meta.block_number.as_u64() as i64).await?;
+    while current_block <= latest_block {
+        let to_block = (current_block + CHUNK_SIZE).min(latest_block);
+        println!("Backfilling chunk from {} to {}", current_block, to_block);
+
+        let past_events = contract
+            .event::<TransferFilter>()
+            .from_block(current_block)
+            .to_block(to_block)
+            .query_with_meta()
+            .await?;
+
+        for (event, meta) in past_events {
+            transfer_event_handler(
+                &pool,
+                event,
+                Some(meta.transaction_hash),
+                Some(meta.block_number.as_u64()),
+            )
+            .await?;
+            update_last_block(&pool, meta.block_number.as_u64() as i64).await?;
+        }
+
+        update_last_block(&pool, to_block as i64).await?;
+        current_block = to_block + 1;
     }
 
     let transfer_events = contract
